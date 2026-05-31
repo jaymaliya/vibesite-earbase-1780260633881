@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "../components/CartContext";
 import Navbar from "../components/Navbar";
@@ -72,14 +72,32 @@ const reviews = [
     location: "Bengaluru",
     rating: 5,
     avatar: "https://i.pravatar.cc/64?img=12",
-    text: "Genuine product, fast shipping, great price.",
+    text: "Genuine product, fast shipping, great price. earbase is now my go-to for all audio gear — no questions asked.",
   },
   {
     name: "Kavya R.",
     location: "Delhi",
     rating: 4,
     avatar: "https://i.pravatar.cc/64?img=32",
-    text: "Sony MDR-EX155 sounds incredible for the price. earbase made it easy.",
+    text: "Sony MDR-EX155 sounds incredible for the price. earbase made it easy — order to doorstep in under 24 hours.",
+  },
+];
+
+const howItWorks = [
+  {
+    step: "01",
+    title: "Browse the Edit",
+    body: "Filter by brand, budget, or use-case. Every listing is curated — no fakes, no grey imports.",
+  },
+  {
+    step: "02",
+    title: "Order by 2 PM",
+    body: "Same-day dispatch from our Mumbai warehouse. Metro cities get next-morning delivery.",
+  },
+  {
+    step: "03",
+    title: "Plug In & Enjoy",
+    body: "Every box arrives sealed with original warranty card. If anything's off, we pick it up free.",
   },
 ];
 
@@ -91,24 +109,38 @@ export default function HomePage() {
   const [subStatus, setSubStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [addedId, setAddedId] = useState<number | null>(null);
 
-  // Inject keyframes for marquee
   useEffect(() => {
     const style = document.createElement("style");
     style.innerHTML = `
-      @keyframes marquee {
+      @keyframes marqueeScroll {
         0% { transform: translateX(0); }
         100% { transform: translateX(-50%); }
       }
-      .marquee-track { animation: marquee 28s linear infinite; }
-      .reveal { }
-      .will-reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.4,0,0.2,1), transform 0.7s cubic-bezier(0.4,0,0.2,1); }
+      .marquee-track { animation: marqueeScroll 30s linear infinite; }
+      .will-reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.75s cubic-bezier(0.4,0,0.2,1), transform 0.75s cubic-bezier(0.4,0,0.2,1); }
       .visible { opacity: 1 !important; transform: translateY(0) !important; }
+      .faq-row { border-bottom: 1px solid rgba(200,200,200,0.12); }
+      .faq-row:first-child { border-top: 1px solid rgba(200,200,200,0.12); }
+      @media (max-width: 768px) {
+        .hero-grid { grid-template-columns: 1fr !important; min-height: auto !important; }
+        .hero-image-col { min-height: 55vw !important; }
+        .featured-grid { grid-template-columns: 1fr !important; }
+        .hiw-grid { grid-template-columns: 1fr !important; }
+        .reviews-grid { grid-template-columns: 1fr !important; }
+        .hero-text-col { padding: 48px 24px !important; }
+        .hero-headline { font-size: clamp(3rem, 12vw, 4.5rem) !important; }
+        .featured-text { padding: 40px 24px !important; }
+        .section-pad { padding: 64px 24px !important; }
+      }
+      @media (min-width: 769px) and (max-width: 1024px) {
+        .hero-grid { grid-template-columns: 52fr 48fr !important; }
+        .reviews-grid { grid-template-columns: repeat(2,1fr) !important; }
+      }
     `;
     document.head.appendChild(style);
-    return () => document.head.removeChild(style);
+    return () => { document.head.removeChild(style); };
   }, []);
 
-  // Scroll reveal
   useEffect(() => {
     const els = document.querySelectorAll(".reveal");
     const vp = window.innerHeight;
@@ -134,7 +166,7 @@ export default function HomePage() {
     return () => io.disconnect();
   }, []);
 
-  function handleAddToCart(p: typeof products[0]) {
+  function handleAddToCart(p: (typeof products)[0]) {
     addItem({ id: String(p.id), name: p.name, price: p.price, quantity: 1, image: p.img });
     setAddedId(p.id);
     setTimeout(() => setAddedId(null), 1500);
@@ -158,41 +190,49 @@ export default function HomePage() {
   }
 
   return (
-    <div style={{ background: "var(--bg)", color: "var(--text)", fontFamily: "var(--font-body)", minHeight: "100vh" }}>
+    <div
+      style={{
+        background: "var(--bg)",
+        color: "var(--text)",
+        fontFamily: "var(--font-body)",
+        minHeight: "100vh",
+        overflowX: "hidden",
+      }}
+    >
       <Navbar />
 
-      {/* ── HERO: Product-first asymmetric split ── */}
+      {/* ─── HERO: 55/45 asymmetric split — text left, image bleeds right ─── */}
       <section
+        className="hero-grid"
         style={{
           display: "grid",
-          gridTemplateColumns: "1fr 1fr",
+          gridTemplateColumns: "55fr 45fr",
           minHeight: "92vh",
-          background: "var(--surface)",
+          background: "var(--bg)",
           overflow: "hidden",
-          position: "relative",
         }}
       >
-        {/* Left: text column */}
+        {/* Left — text column */}
         <div
+          className="hero-text-col"
           style={{
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
-            padding: "80px 48px 80px 64px",
+            padding: "80px 48px 80px 72px",
             position: "relative",
-            zIndex: 2,
           }}
         >
-          {/* Rotated vertical label — SIGNATURE MOVE */}
+          {/* Vertical side label */}
           <div
             style={{
               position: "absolute",
-              left: 0,
+              left: "18px",
               top: "50%",
               transform: "translateY(-50%) rotate(-90deg)",
               transformOrigin: "center center",
               fontSize: "0.6rem",
-              letterSpacing: "0.28em",
+              letterSpacing: "0.26em",
               textTransform: "uppercase",
               color: "var(--muted)",
               fontFamily: "var(--font-body)",
@@ -203,16 +243,7 @@ export default function HomePage() {
             earbase — we sell good vibes
           </div>
 
-          {/* Gold rule */}
-          <div
-            style={{
-              width: "48px",
-              height: "2px",
-              background: "var(--accent)",
-              marginBottom: "32px",
-            }}
-          />
-
+          {/* Eyebrow */}
           <p
             style={{
               fontSize: "0.7rem",
@@ -221,36 +252,41 @@ export default function HomePage() {
               color: "var(--accent)",
               fontFamily: "var(--font-body)",
               fontWeight: 700,
-              marginBottom: "20px",
+              marginBottom: "24px",
             }}
           >
-            New Arrivals 2024
+            New Arrivals — 2024
           </p>
 
+          {/* Headline */}
           <h1
+            className="hero-headline"
             style={{
               fontFamily: "var(--font-heading)",
-              fontSize: "clamp(3.2rem, 5.5vw, 5.5rem)",
-              fontWeight: 700,
+              fontSize: "clamp(3rem,7vw,6rem)",
+              fontWeight: 900,
               letterSpacing: "-0.02em",
-              lineHeight: 1.05,
-              color: "var(--primary)",
-              marginBottom: "24px",
-              fontStyle: "italic",
+              lineHeight: 0.95,
+              color: "var(--text)",
+              marginBottom: "28px",
+              textTransform: "uppercase",
             }}
           >
-            Sound you
+            Sound
             <br />
-            can feel.
+            You Can
+            <br />
+            <span style={{ color: "var(--primary)" }}>Feel.</span>
           </h1>
 
+          {/* Sub */}
           <p
             style={{
-              fontSize: "1.0625rem",
+              fontSize: "1rem",
               lineHeight: 1.75,
               color: "var(--muted)",
-              maxWidth: "340px",
-              marginBottom: "40px",
+              maxWidth: "360px",
+              marginBottom: "36px",
             }}
           >
             Curated earphones from the world's best audio brands — delivered same-day, guaranteed authentic.
@@ -266,10 +302,11 @@ export default function HomePage() {
               fontSize: "0.8rem",
               color: "var(--muted)",
               fontWeight: 500,
+              alignItems: "center",
             }}
           >
             <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="#B8922A" xmlns="http://www.w3.org/2000/svg">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--accent)" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
               </svg>
               4.8/5 · 10K+ Reviews
@@ -278,6 +315,7 @@ export default function HomePage() {
             <span>2-Year Warranty</span>
           </div>
 
+          {/* CTA */}
           <button
             onClick={() => router.push("/shop")}
             style={{
@@ -285,16 +323,18 @@ export default function HomePage() {
               alignItems: "center",
               gap: "10px",
               padding: "16px 40px",
-              background: "var(--primary)",
-              color: "#F7F7F7",
+              background: "var(--accent)",
+              color: "var(--bg)",
               fontFamily: "var(--font-body)",
-              fontWeight: 600,
+              fontWeight: 700,
               fontSize: "0.9375rem",
               border: "none",
               borderRadius: "var(--radius-md)",
               cursor: "pointer",
               width: "fit-content",
-              letterSpacing: "0.02em",
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+              boxShadow: "var(--shadow-lg)",
               transition: "transform 0.15s ease",
             }}
             onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
@@ -303,14 +343,17 @@ export default function HomePage() {
             onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
           >
             Shop Now
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
           </button>
         </div>
 
-        {/* Right: product image bleeds to edge */}
-        <div style={{ position: "relative", overflow: "hidden" }}>
+        {/* Right — product image bleeds to edge */}
+        <div
+          className="hero-image-col"
+          style={{ position: "relative", overflow: "hidden", background: "var(--surface)" }}
+        >
           <img
             src="/product-1.jpg"
             alt="Apple EarPods — earbase hero product"
@@ -319,96 +362,102 @@ export default function HomePage() {
               height: "100%",
               objectFit: "cover",
               display: "block",
-              transform: "scale(1.04) translateY(-8px)",
               transition: "transform 0.8s ease",
             }}
+            onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.04)")}
+            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
           />
-          {/* Subtle bottom scrim */}
+          {/* Starting price badge */}
           <div
             style={{
               position: "absolute",
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: "30%",
-              background: "linear-gradient(to top, rgba(247,247,247,0.35), transparent)",
-            }}
-          />
-          {/* Gold rule bisecting hero */}
-          <div
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "-40px",
-              right: 0,
-              height: "1px",
-              background: "var(--accent)",
-              opacity: 0.6,
-            }}
-          />
-          {/* Price badge */}
-          <div
-            style={{
-              position: "absolute",
-              bottom: "48px",
-              right: "40px",
-              background: "var(--surface)",
-              border: "1px solid var(--accent)",
+              bottom: "40px",
+              left: "32px",
+              background: "var(--bg)",
+              border: "1px solid rgba(224,224,224,0.18)",
               borderRadius: "var(--radius-sm)",
               padding: "12px 20px",
-              textAlign: "center",
+              textAlign: "left",
+              boxShadow: "var(--shadow-md)",
             }}
           >
-            <p style={{ fontSize: "0.65rem", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--muted)", marginBottom: "4px" }}>Starting from</p>
-            <p style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--accent)", fontFamily: "var(--font-heading)" }}>₹499</p>
+            <p
+              style={{
+                fontSize: "0.6rem",
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                color: "var(--muted)",
+                marginBottom: "4px",
+              }}
+            >
+              Starting from
+            </p>
+            <p
+              style={{
+                fontSize: "1.5rem",
+                fontWeight: 900,
+                color: "var(--accent)",
+                fontFamily: "var(--font-heading)",
+                lineHeight: 1,
+              }}
+            >
+              ₹499
+            </p>
           </div>
         </div>
-
-        <style>{`
-          @media (max-width: 768px) {
-            section.hero-grid { grid-template-columns: 1fr !important; }
-          }
-        `}</style>
       </section>
 
-      {/* ── TRUST MARQUEE STRIP ── */}
+      {/* ─── MARQUEE STRIP ─── */}
       <div
         className="reveal"
         style={{
-          background: "var(--bg)",
-          borderTop: "1px solid rgba(26,26,26,0.08)",
-          borderBottom: "1px solid rgba(26,26,26,0.08)",
-          padding: "18px 0",
+          background: "var(--surface)",
+          borderTop: "1px solid rgba(245,240,232,0.06)",
+          borderBottom: "1px solid rgba(245,240,232,0.06)",
+          padding: "16px 0",
           overflow: "hidden",
         }}
       >
         <div
           className="marquee-track"
-          style={{
-            display: "flex",
-            gap: "0",
-            whiteSpace: "nowrap",
-            width: "max-content",
-          }}
+          style={{ display: "flex", gap: 0, whiteSpace: "nowrap", width: "max-content" }}
         >
           {[...Array(2)].map((_, ri) => (
             <div key={ri} style={{ display: "flex", alignItems: "center" }}>
-              {["Free Returns", "2-Year Warranty", "10K+ Reviews", "Same-Day Dispatch", "Expert-Curated", "Authentic Brands", "Free Returns", "2-Year Warranty", "10K+ Reviews", "Same-Day Dispatch"].map((item, i) => (
+              {[
+                "Free Returns",
+                "2-Year Warranty",
+                "10K+ Reviews",
+                "Same-Day Dispatch",
+                "Expert-Curated",
+                "Authentic Brands",
+                "₹499 Free Shipping",
+                "Made for India",
+              ].map((item, i) => (
                 <span key={i} style={{ display: "inline-flex", alignItems: "center" }}>
                   <span
                     style={{
-                      fontSize: "0.7rem",
-                      letterSpacing: "0.18em",
+                      fontSize: "0.65rem",
+                      letterSpacing: "0.2em",
                       textTransform: "uppercase",
                       fontWeight: 700,
-                      color: "var(--primary)",
+                      color: "var(--text)",
                       fontFamily: "var(--font-body)",
-                      padding: "0 32px",
+                      padding: "0 28px",
                     }}
                   >
                     {item}
                   </span>
-                  <span style={{ color: "var(--accent)", fontSize: "1rem", fontWeight: 700 }}>—</span>
+                  <span
+                    style={{
+                      color: "var(--accent)",
+                      fontSize: "0.5rem",
+                      fontWeight: 900,
+                      opacity: 0.6,
+                    }}
+                  >
+                    ◆
+                  </span>
                 </span>
               ))}
             </div>
@@ -416,123 +465,99 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* ── FEATURED PRODUCT — editorial split ── */}
+      {/* ─── FEATURED PRODUCT — editorial asymmetric split (image right) ─── */}
       <section
-        className="reveal"
         id="featured"
+        className="reveal featured-grid"
         style={{
           display: "grid",
-          gridTemplateColumns: "1fr 1fr",
+          gridTemplateColumns: "45fr 55fr",
           minHeight: "560px",
-          background: "var(--surface)",
+          background: "var(--bg)",
         }}
       >
-        {/* Left: image */}
-        <div style={{ overflow: "hidden", position: "relative", minHeight: "480px" }}>
-          <img
-            src="/product-2.jpg"
-            alt="Bose SoundSport Free — featured product"
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block",
-              transition: "transform 0.7s ease",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-          />
-        </div>
-
-        {/* Right: copy */}
+        {/* Left — copy */}
         <div
+          className="featured-text"
           style={{
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
-            padding: "64px 64px 64px 56px",
-            background: "#1A1A1A",
+            padding: "80px 56px 80px 72px",
           }}
         >
           <p
             style={{
-              fontSize: "0.7rem",
+              fontSize: "0.65rem",
               letterSpacing: "0.22em",
               textTransform: "uppercase",
               color: "var(--accent)",
               fontWeight: 700,
-              fontFamily: "var(--font-body)",
               marginBottom: "20px",
             }}
           >
-            Editor's Pick
+            Featured Pick
           </p>
           <h2
             style={{
               fontFamily: "var(--font-heading)",
-              fontSize: "clamp(2rem, 3.5vw, 3rem)",
-              fontWeight: 700,
-              fontStyle: "italic",
+              fontSize: "clamp(2.4rem,4vw,4rem)",
+              fontWeight: 900,
+              textTransform: "uppercase",
               letterSpacing: "-0.02em",
-              lineHeight: 1.1,
-              color: "#F7F7F7",
-              marginBottom: "20px",
+              lineHeight: 0.97,
+              color: "var(--text)",
+              marginBottom: "24px",
             }}
           >
-            Bose SoundSport Free
+            Bose
+            <br />
+            SoundSport
+            <br />
+            <span style={{ color: "var(--primary)" }}>Free</span>
           </h2>
           <p
             style={{
-              fontSize: "1rem",
-              lineHeight: 1.75,
-              color: "rgba(247,247,247,0.6)",
-              marginBottom: "16px",
-              maxWidth: "380px",
+              fontSize: "0.9375rem",
+              lineHeight: 1.8,
+              color: "var(--muted)",
+              maxWidth: "320px",
+              marginBottom: "12px",
             }}
           >
-            True wireless freedom built for active lives. 5 hours of battery with 15 more in the case. IPX4 sweat resistance. Bluetooth 5.0.
+            True wireless freedom, engineered for active lives. StayHear+ Sport tips keep them locked in. No wires. No compromise.
           </p>
-          <div
+          <p
             style={{
-              display: "flex",
-              gap: "24px",
-              marginBottom: "36px",
-              flexWrap: "wrap",
+              fontSize: "1.5rem",
+              fontWeight: 900,
+              color: "var(--accent)",
+              fontFamily: "var(--font-heading)",
+              marginBottom: "32px",
             }}
           >
-            {["5 hrs battery", "IPX4 rated", "BT 5.0"].map((spec) => (
-              <span
-                key={spec}
-                style={{
-                  fontSize: "0.75rem",
-                  letterSpacing: "0.1em",
-                  textTransform: "uppercase",
-                  color: "var(--accent)",
-                  fontWeight: 600,
-                  borderBottom: "1px solid rgba(184,146,42,0.3)",
-                  paddingBottom: "2px",
-                }}
-              >
-                {spec}
-              </span>
-            ))}
-          </div>
-          <p style={{ fontFamily: "var(--font-heading)", fontSize: "1.75rem", color: "#F7F7F7", fontWeight: 400, marginBottom: "32px" }}>
-            ₹499
+            ₹{(499).toLocaleString("en-IN")}
           </p>
-          <div style={{ display: "flex", gap: "16px" }}>
+          <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
             <button
-              onClick={() => router.push(`/product?name=${encodeURIComponent(products[1].name)}&price=${products[1].price}&img=${encodeURIComponent(products[1].img)}`)}
+              onClick={() =>
+                router.push(
+                  `/product?name=${encodeURIComponent(products[1].name)}&price=${products[1].price}&img=${encodeURIComponent(products[1].img)}`
+                )
+              }
               style={{
-                padding: "14px 32px",
+                padding: "14px 36px",
                 background: "var(--accent)",
-                color: "#1A1A1A",
+                color: "var(--bg)",
+                fontFamily: "var(--font-body)",
+                fontWeight: 700,
+                fontSize: "0.875rem",
                 border: "none",
                 borderRadius: "var(--radius-md)",
-                fontWeight: 700,
-                fontSize: "0.9rem",
                 cursor: "pointer",
-                letterSpacing: "0.02em",
+                letterSpacing: "0.04em",
+                textTransform: "uppercase",
+                boxShadow: "var(--shadow-md)",
                 transition: "transform 0.15s ease",
               }}
               onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
@@ -545,354 +570,34 @@ export default function HomePage() {
             <button
               onClick={() => handleAddToCart(products[1])}
               style={{
-                padding: "14px 32px",
+                padding: "14px 36px",
                 background: "transparent",
-                color: "#F7F7F7",
-                border: "1px solid rgba(247,247,247,0.25)",
-                borderRadius: "var(--radius-md)",
+                color: "var(--text)",
+                fontFamily: "var(--font-body)",
                 fontWeight: 600,
-                fontSize: "0.9rem",
+                fontSize: "0.875rem",
+                border: "1px solid rgba(245,240,232,0.22)",
+                borderRadius: "var(--radius-md)",
                 cursor: "pointer",
-                transition: "transform 0.15s ease, border-color 0.2s",
+                letterSpacing: "0.04em",
+                textTransform: "uppercase",
+                transition: "transform 0.15s ease",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.02)"; e.currentTarget.style.borderColor = "var(--accent)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.borderColor = "rgba(247,247,247,0.25)"; }}
+              onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
+              onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
               onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.98)")}
               onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
             >
-              {addedId === 2 ? "✓ Added" : "Add to Cart"}
+              {addedId === products[1].id ? "✓ Added" : "Add to Cart"}
             </button>
           </div>
         </div>
-      </section>
 
-      {/* ── FEATURE BENTO — asymmetric 2-col ── */}
-      <section
-        className="reveal"
-        style={{
-          padding: "80px 64px",
-          background: "var(--bg)",
-          maxWidth: "1400px",
-          margin: "0 auto",
-          boxSizing: "border-box",
-        }}
-      >
-        <p
-          style={{
-            fontSize: "0.7rem",
-            letterSpacing: "0.22em",
-            textTransform: "uppercase",
-            color: "var(--accent)",
-            fontWeight: 700,
-            marginBottom: "48px",
-            fontFamily: "var(--font-body)",
-          }}
-        >
-          Why earbase
-        </p>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1.1fr 0.9fr",
-            gap: "24px",
-            alignItems: "stretch",
-          }}
-        >
-          {/* Left: tall dark card */}
-          <div
-            style={{
-              background: "#1A1A1A",
-              borderRadius: "var(--radius-lg)",
-              padding: "56px 48px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "flex-end",
-              minHeight: "460px",
-              position: "relative",
-              overflow: "hidden",
-            }}
-          >
-            <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden", borderRadius: "var(--radius-lg)" }}>
-              <img
-                src="/product-3.jpg"
-                alt="Sony MDR-EX155 texture"
-                style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.18 }}
-              />
-            </div>
-            <div style={{ position: "relative", zIndex: 1 }}>
-              <p
-                style={{
-                  fontFamily: "var(--font-heading)",
-                  fontSize: "clamp(3rem, 5vw, 4.5rem)",
-                  fontWeight: 700,
-                  color: "#F7F7F7",
-                  lineHeight: 1,
-                  marginBottom: "16px",
-                }}
-              >
-                40dB
-              </p>
-              <p
-                style={{
-                  fontFamily: "var(--font-heading)",
-                  fontSize: "1.25rem",
-                  fontStyle: "italic",
-                  color: "var(--accent)",
-                  marginBottom: "16px",
-                }}
-              >
-                Noise Isolation
-              </p>
-              <p style={{ fontSize: "0.9rem", lineHeight: 1.7, color: "rgba(247,247,247,0.55)", maxWidth: "320px" }}>
-                Our hand-picked earphones deliver studio-grade isolation — so you hear the music, not the world.
-              </p>
-            </div>
-          </div>
-
-          {/* Right: two stacked white cards */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-            {[
-              {
-                icon: (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B8922A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
-                  </svg>
-                ),
-                label: "Sound Engineering",
-                desc: "Every product passes our listening panel — tuned drivers, balanced frequency response, and real-world testing.",
-              },
-              {
-                icon: (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B8922A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
-                    <path d="M12 6v6l4 2" />
-                  </svg>
-                ),
-                label: "Fit Design",
-                desc: "Anatomically chosen ear tips and wing sizes so your earphones stay put — from commute to marathon.",
-              },
-            ].map((card) => (
-              <div
-                key={card.label}
-                style={{
-                  background: "var(--surface)",
-                  border: "1px solid rgba(184,146,42,0.22)",
-                  borderRadius: "var(--radius-lg)",
-                  padding: "40px 36px",
-                  flex: 1,
-                  transition: "transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s",
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 12px 32px rgba(184,146,42,0.12)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
-              >
-                <div style={{ marginBottom: "20px" }}>{card.icon}</div>
-                <h3
-                  style={{
-                    fontFamily: "var(--font-heading)",
-                    fontSize: "1.25rem",
-                    fontWeight: 700,
-                    color: "var(--text)",
-                    marginBottom: "10px",
-                    letterSpacing: "-0.01em",
-                  }}
-                >
-                  {card.label}
-                </h3>
-                <p style={{ fontSize: "0.9rem", lineHeight: 1.7, color: "var(--muted)" }}>{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── HOW IT WORKS (SIGNATURE ELEMENT) ── */}
-      <section
-        className="reveal"
-        style={{
-          background: "var(--surface)",
-          padding: "80px 64px",
-          maxWidth: "1400px",
-          margin: "0 auto",
-          boxSizing: "border-box",
-        }}
-      >
-        <p
-          style={{
-            fontSize: "0.7rem",
-            letterSpacing: "0.22em",
-            textTransform: "uppercase",
-            color: "var(--accent)",
-            fontWeight: 700,
-            marginBottom: "16px",
-            fontFamily: "var(--font-body)",
-          }}
-        >
-          The Process
-        </p>
-        <h2
-          style={{
-            fontFamily: "var(--font-heading)",
-            fontSize: "clamp(1.8rem, 3vw, 2.8rem)",
-            fontWeight: 700,
-            fontStyle: "italic",
-            letterSpacing: "-0.02em",
-            color: "var(--text)",
-            marginBottom: "56px",
-          }}
-        >
-          How earbase works
-        </h2>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: "32px",
-          }}
-        >
-          {[
-            {
-              step: "01",
-              title: "Browse & Choose",
-              desc: "Explore our expert-curated catalogue of wired and wireless earphones from the world's leading audio brands.",
-            },
-            {
-              step: "02",
-              title: "Authenticate",
-              desc: "Every item is sourced from authorised distributors. You get a brand invoice and warranty card with every order.",
-            },
-            {
-              step: "03",
-              title: "Fast Dispatch",
-              desc: "Orders placed before 2 PM ship same day. Metro cities receive delivery in 1–2 business days.",
-            },
-            {
-              step: "04",
-              title: "Love It or Return It",
-              desc: "30-day free returns, no questions asked. Our 2-year warranty has you covered long after delivery.",
-            },
-          ].map((step, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "16px",
-              }}
-            >
-              <div
-                style={{
-                  width: "48px",
-                  height: "48px",
-                  border: "1px solid var(--accent)",
-                  borderRadius: "var(--radius-sm)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontFamily: "var(--font-heading)",
-                  fontSize: "1rem",
-                  fontWeight: 700,
-                  color: "var(--accent)",
-                }}
-              >
-                {step.step}
-              </div>
-              <h3
-                style={{
-                  fontFamily: "var(--font-heading)",
-                  fontSize: "1.125rem",
-                  fontWeight: 700,
-                  color: "var(--text)",
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                {step.title}
-              </h3>
-              <p style={{ fontSize: "0.875rem", lineHeight: 1.7, color: "var(--muted)" }}>{step.desc}</p>
-              {i < 3 && (
-                <div style={{ width: "100%", height: "1px", background: "rgba(26,26,26,0.08)", marginTop: "8px" }} />
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── EDITORIAL STORY SPLIT ── */}
-      <section
-        className="reveal"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          minHeight: "520px",
-          background: "var(--bg)",
-        }}
-      >
-        {/* Left: headline */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            padding: "80px 56px 80px 64px",
-            background: "#F2EDE4",
-          }}
-        >
-          <div style={{ width: "40px", height: "2px", background: "var(--accent)", marginBottom: "32px" }} />
-          <h2
-            style={{
-              fontFamily: "var(--font-heading)",
-              fontSize: "clamp(2.2rem, 4vw, 3.5rem)",
-              fontWeight: 700,
-              fontStyle: "italic",
-              letterSpacing: "-0.02em",
-              lineHeight: 1.1,
-              color: "var(--primary)",
-              marginBottom: "24px",
-            }}
-          >
-            Engineered for
-            <br />
-            the ear.
-            <br />
-            Built for the world.
-          </h2>
-          <p style={{ fontSize: "1rem", lineHeight: 1.8, color: "var(--muted)", maxWidth: "340px", marginBottom: "36px" }}>
-            earbase is not a marketplace. We are editors. We test, we listen, and we only carry what we'd put in our own ears. Every product earns its place.
-          </p>
-          <button
-            onClick={() => router.push("/shop")}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "14px 32px",
-              background: "var(--primary)",
-              color: "#F7F7F7",
-              border: "none",
-              borderRadius: "var(--radius-md)",
-              fontWeight: 600,
-              fontSize: "0.9rem",
-              cursor: "pointer",
-              width: "fit-content",
-              transition: "transform 0.15s ease",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-            onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.98)")}
-            onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
-          >
-            Explore Collection
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Right: lifestyle image flush to edge */}
-        <div style={{ overflow: "hidden", position: "relative", minHeight: "480px" }}>
+        {/* Right — product image bleeds */}
+        <div style={{ overflow: "hidden", position: "relative", background: "var(--surface)" }}>
           <img
-            src="/product-4.jpg"
-            alt="Samsung Galaxy Buds — lifestyle shot"
+            src="/product-2.jpg"
+            alt="Bose SoundSport Free wireless earphones"
             style={{
               width: "100%",
               height: "100%",
@@ -906,40 +611,119 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── BESTSELLER HORIZONTAL RAIL ── */}
+      {/* ─── HOW IT WORKS ─── */}
+      <section
+        id="how-it-works"
+        className="reveal section-pad hiw-grid"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3,1fr)",
+          gap: "0",
+          background: "var(--surface)",
+          borderTop: "1px solid rgba(245,240,232,0.06)",
+          borderBottom: "1px solid rgba(245,240,232,0.06)",
+        }}
+      >
+        {howItWorks.map((step, i) => (
+          <div
+            key={i}
+            style={{
+              padding: "64px 48px",
+              borderRight: i < 2 ? "1px solid rgba(245,240,232,0.08)" : "none",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "var(--font-heading)",
+                fontSize: "3.5rem",
+                fontWeight: 900,
+                color: "var(--bg)",
+                lineHeight: 1,
+                WebkitTextStroke: "1px rgba(224,224,224,0.35)",
+              }}
+            >
+              {step.step}
+            </span>
+            <h3
+              style={{
+                fontFamily: "var(--font-heading)",
+                fontSize: "1.6rem",
+                fontWeight: 900,
+                textTransform: "uppercase",
+                letterSpacing: "-0.01em",
+                color: "var(--text)",
+                lineHeight: 1,
+              }}
+            >
+              {step.title}
+            </h3>
+            <p style={{ fontSize: "0.9375rem", lineHeight: 1.75, color: "var(--muted)" }}>{step.body}</p>
+          </div>
+        ))}
+      </section>
+
+      {/* ─── BEST SELLERS — horizontal rail ─── */}
       <section
         className="reveal"
         style={{
-          background: "#F5F5F5",
-          padding: "72px 0",
+          background: "var(--bg)",
+          padding: "80px 0 80px 72px",
+          borderBottom: "1px solid rgba(245,240,232,0.06)",
         }}
       >
-        <div style={{ padding: "0 64px", marginBottom: "40px" }}>
-          <p
+        <div style={{ paddingRight: "72px", marginBottom: "40px", display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+          <div>
+            <p
+              style={{
+                fontSize: "0.65rem",
+                letterSpacing: "0.22em",
+                textTransform: "uppercase",
+                color: "var(--accent)",
+                fontWeight: 700,
+                marginBottom: "12px",
+              }}
+            >
+              Best Sellers
+            </p>
+            <h2
+              style={{
+                fontFamily: "var(--font-heading)",
+                fontSize: "clamp(2rem,3.5vw,3.2rem)",
+                fontWeight: 900,
+                textTransform: "uppercase",
+                letterSpacing: "-0.02em",
+                lineHeight: 0.97,
+                color: "var(--text)",
+              }}
+            >
+              The Full Range
+            </h2>
+          </div>
+          <button
+            onClick={() => router.push("/shop")}
             style={{
-              fontSize: "0.7rem",
-              letterSpacing: "0.22em",
-              textTransform: "uppercase",
+              padding: "12px 28px",
+              background: "transparent",
               color: "var(--accent)",
-              fontWeight: 700,
-              marginBottom: "12px",
               fontFamily: "var(--font-body)",
+              fontWeight: 600,
+              fontSize: "0.8rem",
+              border: "1px solid rgba(224,224,224,0.22)",
+              borderRadius: "var(--radius-md)",
+              cursor: "pointer",
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              transition: "transform 0.15s ease",
+              flexShrink: 0,
             }}
+            onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
+            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
           >
-            Our Range
-          </p>
-          <h2
-            style={{
-              fontFamily: "var(--font-heading)",
-              fontSize: "clamp(1.8rem, 3vw, 2.5rem)",
-              fontWeight: 700,
-              fontStyle: "italic",
-              letterSpacing: "-0.02em",
-              color: "var(--text)",
-            }}
-          >
-            Best Sellers
-          </h2>
+            View All
+          </button>
         </div>
 
         {/* Horizontal scroll rail */}
@@ -949,29 +733,39 @@ export default function HomePage() {
             gap: "24px",
             overflowX: "auto",
             scrollSnapType: "x mandatory",
-            padding: "0 64px 16px",
-            scrollbarWidth: "none",
+            paddingBottom: "16px",
+            paddingRight: "72px",
           }}
         >
           {products.map((p) => (
             <article
               key={p.id}
-              onClick={() => router.push(`/product?name=${encodeURIComponent(p.name)}&price=${p.price}&img=${encodeURIComponent(p.img)}`)}
+              onClick={() =>
+                router.push(
+                  `/product?name=${encodeURIComponent(p.name)}&price=${p.price}&img=${encodeURIComponent(p.img)}`
+                )
+              }
               style={{
                 flex: "0 0 auto",
                 width: "300px",
                 scrollSnapAlign: "start",
-                background: "var(--surface)",
-                border: "1px solid rgba(26,26,26,0.1)",
-                borderRadius: "var(--radius-md)",
                 cursor: "pointer",
+                background: "var(--surface)",
+                borderRadius: "var(--radius-lg)",
                 overflow: "hidden",
-                transition: "transform 0.3s cubic-bezier(0.4,0,0.2,1)",
+                boxShadow: "var(--shadow-md)",
+                transition: "transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s cubic-bezier(0.4,0,0.2,1)",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-4px)";
+                e.currentTarget.style.boxShadow = "var(--shadow-xl)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow = "var(--shadow-md)";
+              }}
             >
-              <div style={{ overflow: "hidden", aspectRatio: "4/3", background: "var(--bg)" }}>
+              <div style={{ overflow: "hidden", aspectRatio: "4/3" }}>
                 <img
                   src={p.img}
                   alt={p.name}
@@ -986,42 +780,54 @@ export default function HomePage() {
                   onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
                 />
               </div>
-              <div style={{ padding: "20px 20px 16px" }}>
+              <div style={{ padding: "20px 20px 24px" }}>
                 <h3
                   style={{
-                    fontFamily: "var(--font-body)",
-                    fontSize: "0.9rem",
+                    fontSize: "0.9375rem",
                     fontWeight: 600,
                     color: "var(--text)",
+                    lineHeight: 1.4,
                     marginBottom: "6px",
-                    lineHeight: 1.3,
                   }}
                 >
                   {p.name}
                 </h3>
-                <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginBottom: "14px", lineHeight: 1.5 }}>
+                <p style={{ fontSize: "0.8125rem", color: "var(--muted)", lineHeight: 1.6, marginBottom: "14px" }}>
                   {p.description}
                 </p>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span style={{ fontFamily: "var(--font-heading)", fontSize: "1.25rem", fontWeight: 700, color: "var(--accent)" }}>
+                  <span
+                    style={{
+                      fontSize: "1.1rem",
+                      fontWeight: 900,
+                      color: "var(--accent)",
+                      fontFamily: "var(--font-heading)",
+                    }}
+                  >
                     ₹{p.price.toLocaleString("en-IN")}
                   </span>
                   <button
-                    onClick={(e) => { e.stopPropagation(); handleAddToCart(p); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAddToCart(p);
+                    }}
                     style={{
-                      padding: "8px 16px",
-                      background: "var(--primary)",
-                      color: "#F7F7F7",
-                      border: "none",
-                      borderRadius: "var(--radius-sm)",
+                      padding: "8px 18px",
+                      background: addedId === p.id ? "var(--primary)" : "var(--accent)",
+                      color: "var(--bg)",
+                      fontFamily: "var(--font-body)",
+                      fontWeight: 700,
                       fontSize: "0.75rem",
-                      fontWeight: 600,
+                      border: "none",
+                      borderRadius: "var(--radius-md)",
                       cursor: "pointer",
-                      transition: "transform 0.15s ease",
+                      letterSpacing: "0.04em",
+                      textTransform: "uppercase",
+                      transition: "transform 0.15s ease, background 0.2s ease",
                     }}
                     onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.04)")}
                     onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-                    onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.96)")}
+                    onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
                     onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1.04)")}
                   >
                     {addedId === p.id ? "✓ Added" : "Add to Cart"}
@@ -1033,111 +839,218 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── SOCIAL PROOF — asymmetric 3-col ── */}
+      {/* ─── FAQ ACCORDION ─── */}
       <section
+        id="faq"
         className="reveal"
         style={{
-          background: "var(--surface)",
-          padding: "80px 64px",
-          maxWidth: "1400px",
-          margin: "0 auto",
-          boxSizing: "border-box",
+          background: "var(--bg)",
+          padding: "96px 72px",
         }}
       >
-        <p
-          style={{
-            fontSize: "0.7rem",
-            letterSpacing: "0.22em",
-            textTransform: "uppercase",
-            color: "var(--accent)",
-            fontWeight: 700,
-            marginBottom: "48px",
-            fontFamily: "var(--font-body)",
-          }}
-        >
-          Customer Reviews
-        </p>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "2fr 1fr",
-            gap: "32px",
-            alignItems: "start",
-          }}
-        >
-          {/* Dominant quote — left, spans conceptually 2 col */}
-          <div
+        <div style={{ maxWidth: "780px", margin: "0 auto" }}>
+          <p
             style={{
-              background: "var(--bg)",
-              border: "1px solid rgba(184,146,42,0.15)",
-              borderRadius: "var(--radius-lg)",
-              padding: "48px 48px",
+              fontSize: "0.65rem",
+              letterSpacing: "0.22em",
+              textTransform: "uppercase",
+              color: "var(--accent)",
+              fontWeight: 700,
+              marginBottom: "16px",
             }}
           >
-            <div style={{ display: "flex", gap: "4px", marginBottom: "20px" }}>
-              {[...Array(5)].map((_, i) => (
-                <svg key={i} width="18" height="18" viewBox="0 0 24 24" fill="#B8922A" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                </svg>
-              ))}
-            </div>
+            Common Questions
+          </p>
+          <h2
+            style={{
+              fontFamily: "var(--font-heading)",
+              fontSize: "clamp(2rem,3.5vw,3.2rem)",
+              fontWeight: 900,
+              textTransform: "uppercase",
+              letterSpacing: "-0.02em",
+              lineHeight: 0.97,
+              color: "var(--text)",
+              marginBottom: "56px",
+            }}
+          >
+            Everything You
+            <br />
+            Need to Know
+          </h2>
+
+          <div>
+            {faqs.map((faq, i) => (
+              <div
+                key={i}
+                className="faq-row"
+                style={{ cursor: "pointer" }}
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "22px 0",
+                    gap: "24px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      fontSize: "1rem",
+                      fontWeight: 600,
+                      color: openFaq === i ? "var(--accent)" : "var(--text)",
+                      lineHeight: 1.4,
+                      transition: "color 0.2s ease",
+                    }}
+                  >
+                    {faq.q}
+                  </h3>
+                  <div
+                    style={{
+                      width: "28px",
+                      height: "28px",
+                      borderRadius: "50%",
+                      border: "1px solid rgba(224,224,224,0.2)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                      transition: "transform 0.25s ease, border-color 0.2s ease",
+                      transform: openFaq === i ? "rotate(45deg)" : "rotate(0deg)",
+                      borderColor: openFaq === i ? "var(--accent)" : "rgba(224,224,224,0.2)",
+                    }}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </div>
+                </div>
+                {openFaq === i && (
+                  <p
+                    style={{
+                      fontSize: "0.9375rem",
+                      lineHeight: 1.8,
+                      color: "var(--muted)",
+                      paddingBottom: "24px",
+                      maxWidth: "620px",
+                    }}
+                  >
+                    {faq.a}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── REVIEWS ─── */}
+      <section
+        id="reviews"
+        className="reveal section-pad"
+        style={{
+          background: "var(--surface)",
+          padding: "96px 72px",
+          borderTop: "1px solid rgba(245,240,232,0.06)",
+        }}
+      >
+        <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+          <div style={{ marginBottom: "56px" }}>
             <p
               style={{
-                fontFamily: "var(--font-heading)",
-                fontSize: "clamp(1.1rem, 2vw, 1.5rem)",
-                fontStyle: "italic",
-                lineHeight: 1.5,
-                color: "var(--text)",
-                marginBottom: "28px",
+                fontSize: "0.65rem",
+                letterSpacing: "0.22em",
+                textTransform: "uppercase",
+                color: "var(--accent)",
+                fontWeight: 700,
+                marginBottom: "16px",
               }}
             >
-              "{reviews[0].text}"
+              Customer Reviews
             </p>
-            <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-              <img
-                src={reviews[0].avatar}
-                alt={reviews[0].name}
-                style={{ width: "44px", height: "44px", borderRadius: "50%", objectFit: "cover" }}
-              />
-              <div>
-                <p style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text)" }}>{reviews[0].name}</p>
-                <p style={{ fontSize: "0.78rem", color: "var(--muted)" }}>{reviews[0].location}</p>
-              </div>
-            </div>
+            <h2
+              style={{
+                fontFamily: "var(--font-heading)",
+                fontSize: "clamp(2rem,3.5vw,3.2rem)",
+                fontWeight: 900,
+                textTransform: "uppercase",
+                letterSpacing: "-0.02em",
+                lineHeight: 0.97,
+                color: "var(--text)",
+              }}
+            >
+              10,000+ Happy Ears
+            </h2>
           </div>
 
-          {/* Right: two stacked micro-reviews */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-            {reviews.slice(1).map((r, i) => (
+          <div
+            className="reviews-grid"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3,1fr)",
+              gap: "24px",
+            }}
+          >
+            {reviews.map((r, i) => (
               <div
                 key={i}
                 style={{
                   background: "var(--bg)",
-                  border: "1px solid rgba(26,26,26,0.08)",
-                  borderRadius: "var(--radius-md)",
-                  padding: "28px 28px",
+                  borderRadius: "var(--radius-lg)",
+                  padding: "32px",
+                  boxShadow: "var(--shadow-md)",
+                  transition: "transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s cubic-bezier(0.4,0,0.2,1)",
+                  border: "1px solid rgba(245,240,232,0.06)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "translateY(-4px)";
+                  e.currentTarget.style.boxShadow = "var(--shadow-xl)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.boxShadow = "var(--shadow-md)";
                 }}
               >
-                <div style={{ display: "flex", gap: "3px", marginBottom: "12px" }}>
-                  {[...Array(r.rating)].map((_, si) => (
-                    <svg key={si} width="14" height="14" viewBox="0 0 24 24" fill="#B8922A" xmlns="http://www.w3.org/2000/svg">
+                {/* Stars */}
+                <div style={{ display: "flex", gap: "3px", marginBottom: "20px" }}>
+                  {Array.from({ length: 5 }).map((_, si) => (
+                    <svg key={si} width="14" height="14" viewBox="0 0 24 24" fill={si < r.rating ? "var(--accent)" : "rgba(224,224,224,0.2)"} xmlns="http://www.w3.org/2000/svg">
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
                   ))}
                 </div>
-                <p style={{ fontSize: "0.875rem", lineHeight: 1.6, color: "var(--text)", marginBottom: "14px", fontStyle: "italic" }}>
+
+                <p
+                  style={{
+                    fontSize: "0.9375rem",
+                    lineHeight: 1.8,
+                    color: "var(--muted)",
+                    marginBottom: "24px",
+                    fontStyle: "italic",
+                  }}
+                >
                   "{r.text}"
                 </p>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+
+                {/* Reviewer */}
+                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                   <img
                     src={r.avatar}
-                    alt={r.name}
-                    style={{ width: "32px", height: "32px", borderRadius: "50%", objectFit: "cover" }}
+                    alt={`${r.name} avatar`}
+                    style={{
+                      width: "40px",
+                      height: "40px",
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                      flexShrink: 0,
+                    }}
                   />
                   <div>
-                    <p style={{ fontWeight: 600, fontSize: "0.8rem", color: "var(--text)" }}>{r.name}</p>
-                    <p style={{ fontSize: "0.7rem", color: "var(--muted)" }}>{r.location}</p>
+                    <p style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text)", lineHeight: 1.3 }}>
+                      {r.name}
+                    </p>
+                    <p style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{r.location}</p>
                   </div>
                 </div>
               </div>
@@ -1146,303 +1059,141 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── FAQ ACCORDION ── */}
+      {/* ─── NEWSLETTER ─── */}
       <section
+        id="newsletter"
         className="reveal"
         style={{
           background: "var(--bg)",
-          padding: "80px 64px",
-          maxWidth: "1400px",
-          margin: "0 auto",
-          boxSizing: "border-box",
+          padding: "96px 72px",
+          borderTop: "1px solid rgba(245,240,232,0.06)",
         }}
       >
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 2fr",
-            gap: "64px",
-            alignItems: "start",
+            maxWidth: "640px",
+            margin: "0 auto",
+            textAlign: "center",
           }}
         >
-          <div>
-            <p
+          <p
+            style={{
+              fontSize: "0.65rem",
+              letterSpacing: "0.22em",
+              textTransform: "uppercase",
+              color: "var(--accent)",
+              fontWeight: 700,
+              marginBottom: "16px",
+            }}
+          >
+            Stay in the Loop
+          </p>
+          <h2
+            style={{
+              fontFamily: "var(--font-heading)",
+              fontSize: "clamp(2rem,3.5vw,3.2rem)",
+              fontWeight: 900,
+              textTransform: "uppercase",
+              letterSpacing: "-0.02em",
+              lineHeight: 0.97,
+              color: "var(--text)",
+              marginBottom: "16px",
+            }}
+          >
+            Drops Before
+            <br />
+            Anyone Else
+          </h2>
+          <p
+            style={{
+              fontSize: "0.9375rem",
+              lineHeight: 1.75,
+              color: "var(--muted)",
+              marginBottom: "40px",
+            }}
+          >
+            New launches, exclusive deals, and honest audio reviews — straight to your inbox. No spam. Unsubscribe anytime.
+          </p>
+
+          {subStatus === "done" ? (
+            <div
               style={{
-                fontSize: "0.7rem",
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
-                color: "var(--accent)",
-                fontWeight: 700,
-                marginBottom: "16px",
-                fontFamily: "var(--font-body)",
-              }}
-            >
-              Support
-            </p>
-            <h2
-              style={{
-                fontFamily: "var(--font-heading)",
-                fontSize: "clamp(1.8rem, 3vw, 2.8rem)",
-                fontWeight: 700,
-                fontStyle: "italic",
-                letterSpacing: "-0.02em",
+                padding: "20px 32px",
+                background: "var(--surface)",
+                borderRadius: "var(--radius-md)",
                 color: "var(--text)",
-                lineHeight: 1.1,
-                marginBottom: "20px",
+                fontSize: "0.9375rem",
+                fontWeight: 600,
+                border: "1px solid rgba(224,224,224,0.15)",
               }}
             >
-              Questions, answered.
-            </h2>
-            <p style={{ fontSize: "0.9rem", lineHeight: 1.7, color: "var(--muted)" }}>
-              Everything you need to know about earbase — from orders to authenticity.
-            </p>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
-            {faqs.map((faq, i) => (
-              <div
-                key={i}
-                style={{
-                  borderBottom: "1px solid rgba(26,26,26,0.1)",
-                }}
-              >
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  style={{
-                    width: "100%",
-                    textAlign: "left",
-                    background: "transparent",
-                    border: "none",
-                    padding: "24px 0",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    cursor: "pointer",
-                    gap: "16px",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontFamily: "var(--font-body)",
-                      fontSize: "0.9375rem",
-                      fontWeight: 600,
-                      color: "var(--text)",
-                      lineHeight: 1.4,
-                    }}
-                  >
-                    {faq.q}
-                  </span>
-                  <span
-                    style={{
-                      flexShrink: 0,
-                      width: "24px",
-                      height: "24px",
-                      border: "1px solid rgba(26,26,26,0.2)",
-                      borderRadius: "50%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      transition: "transform 0.2s ease",
-                      transform: openFaq === i ? "rotate(45deg)" : "rotate(0deg)",
-                    }}
-                  >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text)" strokeWidth="2.5" strokeLinecap="round">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                  </span>
-                </button>
-                {openFaq === i && (
-                  <div style={{ paddingBottom: "24px" }}>
-                    <p style={{ fontSize: "0.9rem", lineHeight: 1.75, color: "var(--muted)" }}>{faq.a}</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── NEWSLETTER EMAIL CAPTURE ── */}
-      <section
-        className="reveal"
-        style={{
-          background: "var(--surface)",
-          padding: "80px 64px",
-          maxWidth: "1400px",
-          margin: "0 auto",
-          boxSizing: "border-box",
-        }}
-      >
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "64px",
-            alignItems: "center",
-          }}
-        >
-          <div>
-            <p
+              You're in. Good vibes incoming.
+            </div>
+          ) : (
+            <form
+              onSubmit={handleSubscribe}
               style={{
-                fontSize: "0.7rem",
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
-                color: "var(--accent)",
-                fontWeight: 700,
-                marginBottom: "16px",
-                fontFamily: "var(--font-body)",
+                display: "flex",
+                gap: "0",
+                maxWidth: "480px",
+                margin: "0 auto",
+                borderRadius: "var(--radius-md)",
+                overflow: "hidden",
+                border: "1px solid rgba(224,224,224,0.18)",
+                boxShadow: "var(--shadow-md)",
               }}
             >
-              Stay in the loop
-            </p>
-            <h2
-              style={{
-                fontFamily: "var(--font-heading)",
-                fontSize: "clamp(1.8rem, 3vw, 2.8rem)",
-                fontWeight: 700,
-                fontStyle: "italic",
-                letterSpacing: "-0.02em",
-                color: "var(--text)",
-                lineHeight: 1.1,
-                marginBottom: "16px",
-              }}
-            >
-              New drops. First dibs.
-            </h2>
-            <p style={{ fontSize: "0.9rem", lineHeight: 1.7, color: "var(--muted)" }}>
-              Exclusive deals, early access to new arrivals, and earphone buying guides — delivered to your inbox.
-            </p>
-          </div>
-
-          <div>
-            {subStatus === "done" ? (
-              <div
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="your@email.com"
+                required
                 style={{
-                  padding: "32px",
-                  background: "var(--bg)",
-                  border: "1px solid rgba(184,146,42,0.3)",
-                  borderRadius: "var(--radius-md)",
-                  textAlign: "center",
+                  flex: 1,
+                  padding: "16px 20px",
+                  background: "var(--surface)",
+                  border: "none",
+                  outline: "none",
+                  color: "var(--text)",
+                  fontFamily: "var(--font-body)",
+                  fontSize: "0.9375rem",
                 }}
+              />
+              <button
+                type="submit"
+                disabled={subStatus === "loading"}
+                style={{
+                  padding: "16px 28px",
+                  background: "var(--accent)",
+                  color: "var(--bg)",
+                  fontFamily: "var(--font-body)",
+                  fontWeight: 700,
+                  fontSize: "0.875rem",
+                  border: "none",
+                  cursor: subStatus === "loading" ? "not-allowed" : "pointer",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  transition: "transform 0.15s ease",
+                  flexShrink: 0,
+                  opacity: subStatus === "loading" ? 0.7 : 1,
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
+                onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+                onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.98)")}
+                onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
               >
-                <p style={{ fontFamily: "var(--font-heading)", fontSize: "1.25rem", fontStyle: "italic", color: "var(--text)", marginBottom: "8px" }}>
-                  You're in.
-                </p>
-                <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Watch your inbox for earbase exclusives.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                <input
-                  type="email"
-                  placeholder="your@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  style={{
-                    padding: "16px 20px",
-                    background: "var(--bg)",
-                    border: "1px solid rgba(26,26,26,0.15)",
-                    borderRadius: "var(--radius-md)",
-                    fontSize: "0.9375rem",
-                    fontFamily: "var(--font-body)",
-                    color: "var(--text)",
-                    outline: "none",
-                    width: "100%",
-                    boxSizing: "border-box",
-                  }}
-                />
-                <button
-                  type="submit"
-                  disabled={subStatus === "loading"}
-                  style={{
-                    padding: "16px 32px",
-                    background: "var(--accent)",
-                    color: "#1A1A1A",
-                    border: "none",
-                    borderRadius: "var(--radius-md)",
-                    fontWeight: 700,
-                    fontSize: "0.9375rem",
-                    cursor: subStatus === "loading" ? "not-allowed" : "pointer",
-                    transition: "transform 0.15s ease",
-                    opacity: subStatus === "loading" ? 0.7 : 1,
-                    letterSpacing: "0.02em",
-                  }}
-                  onMouseEnter={(e) => { if (subStatus !== "loading") e.currentTarget.style.transform = "scale(1.02)"; }}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-                  onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.98)")}
-                  onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
-                >
-                  {subStatus === "loading" ? "Subscribing…" : "Subscribe"}
-                </button>
-                {subStatus === "error" && (
-                  <p style={{ fontSize: "0.8rem", color: "#c0392b" }}>Something went wrong. Please try again.</p>
-                )}
-                <p style={{ fontSize: "0.75rem", color: "var(--muted)", lineHeight: 1.5 }}>
-                  No spam. Unsubscribe at any time. We respect your inbox.
-                </p>
-              </form>
-            )}
-          </div>
-        </div>
-      </section>
+                {subStatus === "loading" ? "..." : "Subscribe"}
+              </button>
+            </form>
+          )}
 
-      {/* ── FOOTER CTA BAND ── */}
-      <section
-        className="reveal"
-        style={{
-          background: "#1A1A1A",
-          padding: "96px 64px",
-          textAlign: "center",
-        }}
-      >
-        <p
-          style={{
-            fontSize: "0.7rem",
-            letterSpacing: "0.22em",
-            textTransform: "uppercase",
-            color: "rgba(184,146,42,0.7)",
-            fontWeight: 700,
-            fontFamily: "var(--font-body)",
-            marginBottom: "24px",
-          }}
-        >
-          earbase
-        </p>
-        <h2
-          style={{
-            fontFamily: "var(--font-heading)",
-            fontSize: "clamp(2.5rem, 5vw, 4rem)",
-            fontWeight: 700,
-            fontStyle: "italic",
-            letterSpacing: "-0.02em",
-            color: "#F7F7F7",
-            lineHeight: 1.1,
-            marginBottom: "40px",
-          }}
-        >
-          Hear More. Feel More.
-        </h2>
-        <button
-          onClick={() => router.push("/shop")}
-          style={{
-            padding: "18px 56px",
-            background: "var(--accent)",
-            color: "#1A1A1A",
-            border: "none",
-            borderRadius: "var(--radius-md)",
-            fontWeight: 700,
-            fontSize: "1rem",
-            cursor: "pointer",
-            letterSpacing: "0.04em",
-            transition: "transform 0.15s ease",
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
-          onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-          onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.98)")}
-          onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
-        >
-          Shop Now
-        </button>
+          {subStatus === "error" && (
+            <p style={{ marginTop: "12px", fontSize: "0.8125rem", color: "var(--muted)" }}>
+              Something went wrong. Please try again.
+            </p>
+          )}
+        </div>
       </section>
 
       <Footer />
